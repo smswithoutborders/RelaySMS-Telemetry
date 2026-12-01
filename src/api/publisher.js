@@ -210,3 +210,11 @@ export async function revokeCredentialSessions(username) {
 export async function deleteCredential(username, etag) {
   await adminApi.delete(`creds/${encodeURIComponent(username)}`, { headers: { 'If-Match': etag } });
 }
+
+// ---- server keys ---- //
+
+// The static X25519 public keys apps use for gRPC v3 encryption: [{ key_id, public_key }], public_key base64url. Public, no scope.
+export async function listServerKeys(config) {
+  const { data } = await adminApi.get('server-keys', config);
+  return data;
+}

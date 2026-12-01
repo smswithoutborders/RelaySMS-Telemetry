@@ -40,7 +40,7 @@
     "react": "18.3.1",
     "react-device-detect": "2.2.3",
     "react-dom": "18.3.1",
-    "react-router-dom": "^7.18.4",
+    "react-router-dom": "^7.18.7",
     "simplebar-react": "3.3.2",
     "swr": "2.5.1",
     "vite": "^7.3.7",
@@ -78,8 +78,7 @@
     "prettier": "3.9.9"
   },
   "resolutions": {
-    "glob": "^13.0.6",
-    "brace-expansion": "^2.1.7",
+    "glob": "^14.0.7",
     "js-yaml": "^4.3.2"
   },
   "packageManager": "yarn@4.9.4+sha512.7b1cb0b62abba6a537b3a2ce00811a843bea02bcf53138581a6ae5b1bf563f734872bd47de49ce32a9ca9dcaff995aa789577ffb16811da7c603dcf69e73750b"

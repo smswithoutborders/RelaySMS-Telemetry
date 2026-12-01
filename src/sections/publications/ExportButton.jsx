@@ -17,7 +17,18 @@ const EXPORT_PAGE_SIZE = 200;
 const EXPORT_MAX_ROWS = 50000;
 
 function toCsv(rows) {
-  const columns = ['id', 'created_at', 'status', 'platform_name', 'protocol', 'country_code', 'failure_reason'];
+  const columns = [
+    'id',
+    'created_at',
+    'status',
+    'platform_name',
+    'protocol',
+    'country_code',
+    'failure_reason',
+    'trace_id',
+    'trace_url',
+    'trace_logs_url'
+  ];
   const escape = (value) => {
     if (value === null || value === undefined) return '';
     const text = String(value);
