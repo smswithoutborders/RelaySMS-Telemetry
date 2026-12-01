@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
+import Link from '@mui/material/Link';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import Stack from '@mui/material/Stack';
@@ -54,6 +55,39 @@ export function StatusChip({ status }) {
 
 StatusChip.propTypes = { status: PropTypes.string };
 
+const isWebLink = (href) => /^https?:\/\//i.test(href || '');
+
+export function TraceCell({ traceId, traceUrl, logsUrl }) {
+  if (!traceId)
+    return (
+      <Typography variant="body2" color="text.secondary">
+        —
+      </Typography>
+    );
+  const links = [
+    isWebLink(traceUrl) && { href: traceUrl, text: 'See trace' },
+    isWebLink(logsUrl) && { href: logsUrl, text: 'See logs' }
+  ].filter(Boolean);
+  if (!links.length) {
+    return (
+      <Typography variant="body2" color="text.secondary" title={traceId} sx={{ fontFamily: 'monospace' }}>
+        {traceId.slice(0, 8)}…
+      </Typography>
+    );
+  }
+  return (
+    <Stack direction="row" sx={{ gap: 1.5 }} title={traceId}>
+      {links.map((link) => (
+        <Link key={link.text} href={link.href} target="_blank" rel="noopener noreferrer" variant="body2" underline="hover">
+          {link.text}
+        </Link>
+      ))}
+    </Stack>
+  );
+}
+
+TraceCell.propTypes = { traceId: PropTypes.string, traceUrl: PropTypes.string, logsUrl: PropTypes.string };
+
 export default function PublicationTable({ filters, filtersKey, withReasons, preview }) {
   const [pageSize, setPageSize] = useState(25);
   const limit = preview || pageSize;
@@ -85,7 +119,7 @@ export default function PublicationTable({ filters, filtersKey, withReasons, pre
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, cursor, reloadKey]);
 
-  const columns = withReasons ? 6 : 5;
+  const columns = withReasons ? 7 : 5;
 
   return (
     <>
@@ -100,6 +134,7 @@ export default function PublicationTable({ filters, filtersKey, withReasons, pre
                 <TableCell>Protocol</TableCell>
                 <TableCell>Status</TableCell>
                 {withReasons && <TableCell>Reason</TableCell>}
+                {withReasons && <TableCell>Trace</TableCell>}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -151,6 +186,11 @@ export default function PublicationTable({ filters, filtersKey, withReasons, pre
                         <Typography variant="body2" color="text.secondary" noWrap title={row.failure_reason || ''}>
                           {row.failure_reason ? label.failureReason(row.failure_reason) : '—'}
                         </Typography>
+                      </TableCell>
+                    )}
+                    {withReasons && (
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                        <TraceCell traceId={row.trace_id} traceUrl={row.trace_url} logsUrl={row.trace_logs_url} />
                       </TableCell>
                     )}
                   </TableRow>

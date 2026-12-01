@@ -110,6 +110,7 @@ export default function Publications() {
     setFilterValue,
     setDimension,
     excludeCountry,
+    canFilterByTrace,
     pending,
     reset,
     refresh,
@@ -166,6 +167,7 @@ export default function Publications() {
           options={options}
           onChange={setFilterValue}
           onReset={reset}
+          showTrace={canFilterByTrace}
           busy={busy}
           onRefresh={() => {
             refresh();

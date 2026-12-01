@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { useState } from 'react';
 
 // material-ui
 import Box from '@mui/material/Box';
@@ -17,6 +18,7 @@ import PlatformLogo from 'components/PlatformLogo';
 import { PUBLICATION_STATUS } from 'utils/backendLabels';
 import MainCard from 'components/MainCard';
 import { RANGE_PRESETS, countryName, platformLabel, protocolLabel } from 'utils/publications';
+import { TRACE_ID_PATTERN } from './usePublicationFilters';
 
 // The chosen values first, so one that has no data in these dates can still be seen and removed.
 const withSelected = (list, selected) => [...new Set([...selected, ...list])];
@@ -70,12 +72,20 @@ const platformTag = tagRenderer({
 const protocolTag = tagRenderer({ short: protocolLabel, full: protocolLabel });
 // Image flags: emoji flags don't render on Windows or in Chrome on Linux.
 const countryTag = tagRenderer({ icon: (code) => <CountryFlag code={code} size={14} />, short: (code) => code, full: countryName });
+const traceTag = tagRenderer({ short: (id) => `${id.slice(0, 8)}…`, full: (id) => id });
 const countryOption = (code) => option(code, countryName(code), <CountryFlag code={code} size={16} />);
 
 // ==============================|| PUBLICATION FILTERS ||============================== //
 
-export default function PublicationFilters({ value, options, onChange, onReset, onRefresh, busy = false }) {
+export default function PublicationFilters({ value, options, onChange, onReset, onRefresh, showTrace = false, busy = false }) {
+  const [badTraceId, setBadTraceId] = useState(false);
   const set = (key) => (next) => onChange({ ...value, [key]: next ?? [] });
+  const setTraceIds = (next = []) => {
+    const ids = next.map((id) => id.trim().toLowerCase());
+    const valid = [...new Set(ids.filter((id) => TRACE_ID_PATTERN.test(id)))];
+    setBadTraceId(valid.length < ids.length);
+    onChange({ ...value, trace_id: valid });
+  };
   const included = value.country_code;
   const excluded = value.exclude_country_code;
   const removeExcluded = (code) => onChange({ ...value, exclude_country_code: excluded.filter((item) => item !== code) });
@@ -142,6 +152,29 @@ export default function PublicationFilters({ value, options, onChange, onReset, 
             .map(countryOption)
             .sort(byName)}
         />
+        {showTrace && (
+          <Stack sx={{ gap: 0.5 }}>
+            <Select
+              mode="tags"
+              className="filter-multi"
+              placeholder="Trace ID"
+              value={value.trace_id}
+              onChange={setTraceIds}
+              tokenSeparators={[',', ' ']}
+              tagRender={traceTag}
+              open={false}
+              suffixIcon={null}
+              allowClear
+              status={badTraceId ? 'warning' : undefined}
+              style={{ width: 220 }}
+            />
+            {badTraceId && (
+              <Typography variant="caption" color="warning.dark">
+                A trace ID is 32 letters (a–f) and digits.
+              </Typography>
+            )}
+          </Stack>
+        )}
         <Button type="text" icon={<ReloadOutlined />} onClick={onRefresh} title="Reload with the latest data">
           Refresh
         </Button>
@@ -181,7 +214,8 @@ PublicationFilters.propTypes = {
     platform_name: PropTypes.arrayOf(PropTypes.string).isRequired,
     protocol: PropTypes.arrayOf(PropTypes.string).isRequired,
     country_code: PropTypes.arrayOf(PropTypes.string).isRequired,
-    exclude_country_code: PropTypes.arrayOf(PropTypes.string).isRequired
+    exclude_country_code: PropTypes.arrayOf(PropTypes.string).isRequired,
+    trace_id: PropTypes.arrayOf(PropTypes.string)
   }).isRequired,
   options: PropTypes.shape({
     platforms: PropTypes.arrayOf(PropTypes.string),
@@ -191,5 +225,6 @@ PublicationFilters.propTypes = {
   onChange: PropTypes.func.isRequired,
   onReset: PropTypes.func.isRequired,
   onRefresh: PropTypes.func.isRequired,
+  showTrace: PropTypes.bool,
   busy: PropTypes.bool
 };

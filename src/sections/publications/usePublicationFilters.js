@@ -3,7 +3,9 @@ import { useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 
 // project imports
+import { useAuth } from 'contexts/AuthContext';
 import { DEFAULT_RANGE, RANGE_PRESETS, resolveRange } from 'utils/publications';
+import { SCOPES } from 'utils/scopes';
 
 // ==============================|| PUBLICATION FILTERS (URL) ||============================== //
 
@@ -12,9 +14,17 @@ const DIMENSIONS = {
   platform: 'platform_name',
   protocol: 'protocol',
   country: 'country_code',
-  exclude: 'exclude_country_code'
+  exclude: 'exclude_country_code',
+  trace: 'trace_id'
 };
 const UPPERCASE = ['country_code', 'exclude_country_code'];
+export const TRACE_ID_PATTERN = /^[0-9a-f]{32}$/;
+const normalize = (name, item) => {
+  if (UPPERCASE.includes(name)) return item.toUpperCase();
+  if (name === 'trace_id') return item.toLowerCase();
+  return item;
+};
+const isValid = (name, item) => name !== 'trace_id' || TRACE_ID_PATTERN.test(item);
 const RANGE_KEYS = [...RANGE_PRESETS.map((preset) => preset.key), 'custom'];
 const DATE_FORMAT = 'YYYY-MM-DD';
 // How long to wait after the last filter change before fetching, so picking several values in a row costs one fetch.
@@ -37,7 +47,8 @@ function readFilters(params) {
       .split(',')
       .map((item) => item.trim())
       .filter(Boolean)
-      .map((item) => (UPPERCASE.includes(name) ? item.toUpperCase() : item));
+      .map((item) => normalize(name, item))
+      .filter((item) => isValid(name, item));
     value[name] = [...new Set(list)];
   });
   return value;
@@ -57,6 +68,8 @@ function writeFilters(value) {
 }
 
 export default function usePublicationFilters() {
+  // Filtering by trace ID needs this scope; without it the API answers 403, so a shared link's trace filter is ignored.
+  const canFilterByTrace = useAuth().hasScope(SCOPES.STATS_REASONS);
   const [searchParams, setSearchParams] = useSearchParams();
   const [refreshKey, setRefreshKey] = useState(0);
   const query = searchParams.toString();
@@ -108,9 +121,10 @@ export default function usePublicationFilters() {
       platform_name: applied.platform_name,
       protocol: applied.protocol,
       country_code: applied.country_code,
-      exclude_country_code: applied.exclude_country_code
+      exclude_country_code: applied.exclude_country_code,
+      trace_id: canFilterByTrace ? applied.trace_id : []
     }),
-    [applied]
+    [applied, canFilterByTrace]
   );
   const listFilters = useMemo(() => ({ ...filters, since: range.since, until: range.until }), [filters, range]);
 
@@ -119,6 +133,7 @@ export default function usePublicationFilters() {
     setFilterValue,
     setDimension,
     excludeCountry,
+    canFilterByTrace,
     // True between a filter change and when the data starts following it.
     pending,
     reset,
