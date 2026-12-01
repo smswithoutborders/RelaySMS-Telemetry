@@ -16,7 +16,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 
 // antd
-import { Button } from 'antd';
+import { Button, Input } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 
 // project imports
@@ -24,7 +24,7 @@ import MainCard from 'components/MainCard';
 import LoadingOverlay from 'components/LoadingOverlay';
 import ErrorDisplay from 'components/ErrorDisplay';
 import { getErrorMessage } from 'api/admin';
-import { listServerKeys } from 'api/publisher';
+import { getServerKey, listServerKeys } from 'api/publisher';
 
 // assets
 import CopyOutlined from '@ant-design/icons/CopyOutlined';
@@ -37,6 +37,9 @@ export default function ServerKeys() {
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const [notice, setNotice] = useState('');
+  const [search, setSearch] = useState(null);
+  const [searchText, setSearchText] = useState('');
+  const [searchError, setSearchError] = useState('');
 
   const reload = () => setReloadKey((key) => key + 1);
 
@@ -44,7 +47,17 @@ export default function ServerKeys() {
     const controller = new AbortController();
     setLoading(true);
     setError('');
-    listServerKeys({ signal: controller.signal })
+    const request =
+      search === null
+        ? listServerKeys({ signal: controller.signal })
+        : getServerKey(search, { signal: controller.signal }).then(
+            (key) => [key],
+            (err) => {
+              if (err.response?.status === 404) return [];
+              throw err;
+            }
+          );
+    request
       .then((data) => {
         setKeys(data);
         setLoading(false);
@@ -55,7 +68,23 @@ export default function ServerKeys() {
         setLoading(false);
       });
     return () => controller.abort();
-  }, [reloadKey]);
+  }, [reloadKey, search]);
+
+  const runSearch = (text) => {
+    const value = text.trim();
+    if (!value) {
+      setSearchError('');
+      setSearch(null);
+      return;
+    }
+    const id = Number(value);
+    if (!/^\d+$/.test(value) || id > 255) {
+      setSearchError('A key ID is a whole number from 0 to 255.');
+      return;
+    }
+    setSearchError('');
+    setSearch(id);
+  };
 
   const copy = async (key) => {
     try {
@@ -76,9 +105,32 @@ export default function ServerKeys() {
               Public keys RelaySMS apps use to encrypt messages to this Publisher
             </Typography>
           </Box>
-          <Button type="text" icon={<ReloadOutlined />} onClick={reload}>
-            Refresh
-          </Button>
+          <Stack direction="row" sx={{ gap: 1, alignItems: 'flex-start' }}>
+            <Stack sx={{ gap: 0.5 }}>
+              <Input.Search
+                placeholder="Find by key ID"
+                aria-label="Find a server key by its ID"
+                inputMode="numeric"
+                allowClear
+                value={searchText}
+                onChange={(event) => {
+                  setSearchText(event.target.value);
+                  if (!event.target.value) runSearch('');
+                }}
+                onSearch={runSearch}
+                status={searchError ? 'error' : undefined}
+                style={{ width: 200 }}
+              />
+              {searchError && (
+                <Typography variant="caption" color="error">
+                  {searchError}
+                </Typography>
+              )}
+            </Stack>
+            <Button type="text" icon={<ReloadOutlined />} onClick={reload}>
+              Refresh
+            </Button>
+          </Stack>
         </Stack>
       </Grid>
 
@@ -102,7 +154,7 @@ export default function ServerKeys() {
                       <TableRow>
                         <TableCell colSpan={3} sx={{ border: 0 }}>
                           <Typography color="text.secondary" align="center" sx={{ py: 6 }}>
-                            This Publisher has no server keys
+                            {search === null ? 'This Publisher has no server keys' : `No key with ID ${search}`}
                           </Typography>
                         </TableCell>
                       </TableRow>
