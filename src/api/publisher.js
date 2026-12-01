@@ -218,3 +218,8 @@ export async function listServerKeys(config) {
   const { data } = await adminApi.get('server-keys', config);
   return data;
 }
+
+export async function getServerKey(keyId, config) {
+  const { data } = await adminApi.get(`server-keys/${encodeURIComponent(keyId)}`, config);
+  return data;
+}
