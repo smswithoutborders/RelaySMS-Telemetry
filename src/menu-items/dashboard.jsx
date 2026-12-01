@@ -5,7 +5,8 @@ import {
   AppstoreOutlined,
   MobileOutlined,
   TeamOutlined,
-  FileSearchOutlined
+  FileSearchOutlined,
+  KeyOutlined
 } from '@ant-design/icons';
 
 // project imports
@@ -58,6 +59,14 @@ export const network = {
       type: 'item',
       url: '/platforms',
       icon: AppstoreOutlined,
+      breadcrumbs: false
+    },
+    {
+      id: 'server-keys',
+      title: 'Server keys',
+      type: 'item',
+      url: '/server-keys',
+      icon: KeyOutlined,
       breadcrumbs: false
     }
   ]

@@ -14,6 +14,7 @@ const Publications = Loadable(lazy(() => import('pages/publication/publications'
 const PublicationLog = Loadable(lazy(() => import('pages/publication/PublicationLog')));
 const Platforms = Loadable(lazy(() => import('pages/platforms/Platforms')));
 const GatewayClients = Loadable(lazy(() => import('pages/gateway-clients/GatewayClients')));
+const ServerKeys = Loadable(lazy(() => import('pages/server-keys/ServerKeys')));
 const Credentials = Loadable(lazy(() => import('pages/credentials/Credentials')));
 const Logs = Loadable(lazy(() => import('pages/logs/Logs')));
 const NotFound = Loadable(lazy(() => import('pages/extra-pages/notfound')));
@@ -66,6 +67,10 @@ const MainRoutes = {
     {
       path: 'routing-numbers',
       element: <GatewayClients />
+    },
+    {
+      path: 'server-keys',
+      element: <ServerKeys />
     },
     {
       path: 'managers',
