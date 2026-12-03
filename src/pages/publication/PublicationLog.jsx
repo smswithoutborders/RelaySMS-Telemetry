@@ -41,7 +41,7 @@ export default function PublicationLog() {
             </Typography>
           </Box>
           <Stack direction="row" sx={{ gap: 1, alignItems: 'flex-start' }}>
-            <Button component={RouterLink} to={`/${search}`} startIcon={<ArrowLeftOutlined />} color="secondary">
+            <Button component={RouterLink} to={`/publications${search}`} startIcon={<ArrowLeftOutlined />} color="secondary">
               Overview
             </Button>
             <ExportButton filters={listFilters} />
