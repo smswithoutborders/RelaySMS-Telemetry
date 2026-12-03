@@ -35,6 +35,37 @@ export async function listPublications({ filters = {}, limit = 50, cursor } = {}
   };
 }
 
+// ---- token stats (stats:tokens:read) ---- //
+
+// filters: { event, platform_name, protocol, since, until }. groupBy: any of event, platform_name, protocol.
+export async function getTokenSummary({ groupBy = ['event'], interval, filters = {} } = {}, config) {
+  const { data } = await adminApi.get('stats/tokens/summary', {
+    ...config,
+    params: cleanParams({ ...filters, group_by: groupBy, interval })
+  });
+  return data;
+}
+
+// Token events (linked, revoked, expired), newest first.
+export async function listTokenEvents({ filters = {}, limit = 50, cursor } = {}, config) {
+  const { data } = await adminApi.get('stats/tokens', {
+    ...config,
+    params: cleanParams({ ...filters, limit, cursor })
+  });
+  return {
+    data: data.data,
+    nextCursor: cursorFromLink(data.next),
+    prevCursor: cursorFromLink(data.prev)
+  };
+}
+
+// Tokens stored right now per platform and protocol, and how many were used since activeSince (default: 30 days ago).
+// Not limited to a date range: it's a count of what exists today.
+export async function getLinkedTokens({ activeSince } = {}, config) {
+  const { data } = await adminApi.get('stats/tokens/linked', { ...config, params: cleanParams({ active_since: activeSince }) });
+  return data;
+}
+
 // ---- audit log ---- //
 
 // filters: { since, until, action, actor, target }. The API only returns areas the caller can view.

@@ -24,7 +24,8 @@ export default function BreakdownList({
   selectedKeys = [],
   maxRows,
   showRate = true,
-  onExclude
+  onExclude,
+  segments
 }) {
   const theme = useTheme();
   const max = Math.max(1, ...rows.map((row) => row.total));
@@ -42,7 +43,7 @@ export default function BreakdownList({
   return (
     <Stack sx={{ gap: 1.75 }}>
       {shown.map((row) => {
-        const hasStatus = row.published !== undefined;
+        const hasStatus = !segments && row.published !== undefined;
         const rate = showRate && hasStatus && row.total ? (row.published / row.total) * 100 : null;
         const selected = selectedKeys.includes(row.key);
         const clickable = Boolean(onSelect) && row.key !== null;
@@ -95,12 +96,17 @@ export default function BreakdownList({
                 </Stack>
                 <Tooltip
                   title={
-                    hasStatus
-                      ? ['published', 'rejected', 'failed']
-                          .filter((status) => row[status] > 0)
-                          .map((status) => `${row[status].toLocaleString()} ${status}`)
-                          .join(' · ')
-                      : `${row.total.toLocaleString()}`
+                    segments
+                      ? segments
+                          .filter((segment) => row[segment.key] > 0)
+                          .map((segment) => `${row[segment.key].toLocaleString()} ${segment.label.toLowerCase()}`)
+                          .join(' · ') || '0'
+                      : hasStatus
+                        ? ['published', 'rejected', 'failed']
+                            .filter((status) => row[status] > 0)
+                            .map((status) => `${row[status].toLocaleString()} ${status}`)
+                            .join(' · ')
+                        : `${row.total.toLocaleString()}`
                   }
                   placement="top"
                 >
@@ -115,7 +121,12 @@ export default function BreakdownList({
                       overflow: 'hidden'
                     }}
                   >
-                    {hasStatus ? (
+                    {segments ? (
+                      segments.map(
+                        (segment) =>
+                          row[segment.key] > 0 && <Box key={segment.key} sx={{ flex: row[segment.key], bgcolor: segment.color }} />
+                      )
+                    ) : hasStatus ? (
                       <>
                         {row.published > 0 && <Box sx={{ flex: row.published, bgcolor: 'success.main' }} />}
                         {row.rejected > 0 && <Box sx={{ flex: row.rejected, bgcolor: 'rejected.main' }} />}
@@ -192,5 +203,6 @@ BreakdownList.propTypes = {
   selectedKeys: PropTypes.arrayOf(PropTypes.string),
   maxRows: PropTypes.number,
   showRate: PropTypes.bool,
-  onExclude: PropTypes.func
+  onExclude: PropTypes.func,
+  segments: PropTypes.arrayOf(PropTypes.shape({ key: PropTypes.string, label: PropTypes.string, color: PropTypes.string }))
 };
