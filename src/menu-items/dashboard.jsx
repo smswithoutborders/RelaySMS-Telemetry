@@ -6,7 +6,8 @@ import {
   MobileOutlined,
   TeamOutlined,
   FileSearchOutlined,
-  KeyOutlined
+  KeyOutlined,
+  LinkOutlined
 } from '@ant-design/icons';
 
 // project imports
@@ -14,16 +15,16 @@ import { SCOPES } from 'utils/scopes';
 
 // ==============================|| MENU ITEMS - DASHBOARD ||============================== //
 
-export const analytics = {
-  id: 'group-analytics',
-  title: 'Analytics',
+export const publications = {
+  id: 'group-publications',
+  title: 'Publications',
   type: 'group',
   children: [
     {
-      id: 'overview',
+      id: 'publication-overview',
       title: 'Overview',
       type: 'item',
-      url: '/',
+      url: '/publications',
       icon: DashboardOutlined,
       breadcrumbs: false,
       scope: SCOPES.STATS_READ
@@ -36,6 +37,32 @@ export const analytics = {
       icon: UnorderedListOutlined,
       breadcrumbs: false,
       scope: SCOPES.STATS_READ
+    }
+  ]
+};
+
+export const tokens = {
+  id: 'group-tokens',
+  title: 'Tokens',
+  type: 'group',
+  children: [
+    {
+      id: 'token-overview',
+      title: 'Overview',
+      type: 'item',
+      url: '/tokens',
+      icon: LinkOutlined,
+      breadcrumbs: false,
+      scope: SCOPES.STATS_TOKENS_READ
+    },
+    {
+      id: 'token-log',
+      title: 'Token log',
+      type: 'item',
+      url: '/tokens/log',
+      icon: UnorderedListOutlined,
+      breadcrumbs: false,
+      scope: SCOPES.STATS_TOKENS_READ
     }
   ]
 };

@@ -48,6 +48,21 @@ export const FAILURE_REASONS = {
   offline_tag_invalid: 'Offline tag invalid'
 };
 
+// ---- Tokens: /v1/stats/tokens (publisher/models/token_stats.py: TokenEvent) ---- //
+
+// A token is a linked account: stored when someone links it, deleted when they revoke it or it goes unused.
+export const TOKEN_EVENTS = {
+  linked: 'Linked',
+  revoked: 'Revoked',
+  expired: 'Expired'
+};
+
+// How the account was linked, shown as "Sign-in method" (publisher/models/platform_adapter.py: PROTOCOL_NAMES).
+export const TOKEN_PROTOCOLS = {
+  oauth2: 'Platform sign-in (OAuth)',
+  pnba: 'Phone number'
+};
+
 // ---- Platforms: /v1/platforms (lib_relaysms_payload_specs: V1PayloadsSupportedProtocols, V1ContentCategories) ---- //
 
 export const PLATFORM_AUTH = { 0: 'OAuth 2.0', 1: 'Phone number' };
@@ -163,6 +178,8 @@ export function humanize(value) {
 
 export const label = {
   status: (value) => PUBLICATION_STATUS[value] ?? humanize(value),
+  tokenEvent: (value) => TOKEN_EVENTS[value] ?? humanize(value),
+  tokenProtocol: (value) => (value ? (TOKEN_PROTOCOLS[value.toLowerCase()] ?? value.toUpperCase()) : 'Unknown'),
   protocol: (value) => (value ? (PROTOCOLS[value.toLowerCase()] ?? value.toUpperCase()) : 'Unknown'),
   platform: (value) => (value ? (PLATFORMS[value.toLowerCase()]?.name ?? humanize(value)) : NO_PLATFORM.short),
   failureReason: (value) => (value ? (FAILURE_REASONS[value] ?? value) : 'No reason recorded'),
