@@ -3,6 +3,7 @@
 export const SCOPES = {
   STATS_READ: 'stats:publications:read',
   STATS_REASONS: 'stats:publications:reasons',
+  STATS_TOKENS_READ: 'stats:tokens:read',
   GC_READ: 'gc:read',
   GC_WRITE: 'gc:write',
   PLATFORMS_READ: 'platforms:read',
@@ -29,6 +30,19 @@ export const PERMISSION_GROUPS = [
         short: 'Failure reasons',
         label: 'See why publications failed or were rejected',
         hint: 'Shows failure reasons in charts, the list and exports'
+      }
+    ]
+  },
+  {
+    id: 'tokens',
+    title: 'Tokens',
+    description: 'Accounts people have linked to RelaySMS, on the Tokens page',
+    permissions: [
+      {
+        scope: SCOPES.STATS_TOKENS_READ,
+        short: 'View',
+        label: 'View token stats',
+        hint: 'Linked, active, revoked and expired tokens per platform'
       }
     ]
   },

@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { Link as RouterLink } from 'react-router-dom';
 
 // material-ui
@@ -23,9 +22,10 @@ import Loader from 'components/Loader';
 import ErrorDisplay from 'components/ErrorDisplay';
 import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
 import SummaryRow from 'components/cards/SummaryRow';
+import ChangeTile, { TileHelp, changeSteps, fmt } from 'components/cards/ChangeTile';
 import { useAuth } from 'contexts/AuthContext';
 import { SCOPES } from 'utils/scopes';
-import { countryName, percentChange, platformLabel, previousRange, protocolLabel, rangeLabel } from 'utils/publications';
+import { countryName, platformLabel, previousRange, protocolLabel, rangeLabel } from 'utils/publications';
 import usePublicationStats, { useFilterOptions } from 'sections/publications/usePublicationStats';
 import usePublicationFilters from 'sections/publications/usePublicationFilters';
 import PublicationFilters from 'sections/publications/PublicationFilters';
@@ -43,61 +43,6 @@ const PREVIEW_ROWS = 8;
 // The Platforms and reasons lists: a fixed height so the two cards match, scrolling when the list is longer.
 // The side padding keeps the rows' hover background, which bleeds 8px past the text, from being clipped.
 const SCROLL_LIST_SX = { height: 360, overflowY: 'auto', mx: -1, px: 1, scrollbarWidth: 'thin' };
-
-// Tooltip body for a total: what it counts, then how its trend is worked out with the numbers on screen.
-function TileHelp({ what, steps }) {
-  return (
-    <Box sx={{ py: 0.5, maxWidth: 300 }}>
-      <Typography variant="body2" sx={{ mb: steps?.length ? 1 : 0 }}>
-        {what}
-      </Typography>
-      {steps?.map((step) => (
-        <Typography key={step} variant="caption" sx={{ display: 'block', fontVariantNumeric: 'tabular-nums' }}>
-          {step}
-        </Typography>
-      ))}
-    </Box>
-  );
-}
-
-TileHelp.propTypes = { what: PropTypes.string, steps: PropTypes.arrayOf(PropTypes.string) };
-
-const fmt = (n) => n.toLocaleString();
-
-// How a count changed, in words, e.g. "1,200 now vs 1,000 before: up 20.0%".
-function changeSteps(value, previous, previousLabel) {
-  if (!previous) return [`Nothing in ${previousLabel} to compare with.`];
-  const change = ((value - previous) / previous) * 100;
-  const direction = change > 0 ? 'up' : change < 0 ? 'down' : 'no change';
-  return [
-    `Now: ${fmt(value)}. Before (${previousLabel}): ${fmt(previous)}.`,
-    `(${fmt(value)} − ${fmt(previous)}) ÷ ${fmt(previous)} = ${direction}${change ? ` ${Math.abs(change).toFixed(1)}%` : ''}`
-  ];
-}
-
-function ChangeTile({ title, value, previous, extra, increaseIsBad = false, info }) {
-  const change = percentChange(value, previous);
-  const rounded = change === null ? null : Math.round(Math.abs(change) * 10) / 10;
-  return (
-    <AnalyticEcommerce
-      title={title}
-      count={value.toLocaleString()}
-      percentage={rounded || null}
-      isLoss={change !== null && (increaseIsBad ? change > 0 : change < 0)}
-      extra={extra}
-      info={info}
-    />
-  );
-}
-
-ChangeTile.propTypes = {
-  title: PropTypes.string,
-  value: PropTypes.number,
-  previous: PropTypes.number,
-  extra: PropTypes.string,
-  increaseIsBad: PropTypes.bool,
-  info: PropTypes.node
-};
 
 // ==============================|| PUBLICATIONS OVERVIEW ||============================== //
 
