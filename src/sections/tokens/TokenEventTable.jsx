@@ -71,7 +71,7 @@ export default function TokenEventTable({ range, filters, pageSize = 50, preview
               <TableCell>When</TableCell>
               <TableCell>Event</TableCell>
               <TableCell>Platform</TableCell>
-              <TableCell>Sign-in method</TableCell>
+              <TableCell>Linked with</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

@@ -71,7 +71,7 @@ export default function TokenFilters({ value, options, onChange, onReset, onRefr
           }))}
         />
         <Select
-          {...multi('protocol', 'Sign-in method', 220)}
+          {...multi('protocol', 'linked with', 220)}
           options={withSelected(options.protocols, value.protocol).map((name) => ({
             value: name,
             search: label.tokenProtocol(name),
