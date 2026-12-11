@@ -200,7 +200,7 @@ export default function Tokens() {
             </MainCard>
           </Grid>
           <Grid size={{ xs: 12, lg: 4 }}>
-            <MainCard title="Sign-in methods" sx={{ height: '100%', ...dim }}>
+            <MainCard title="Linked with" sx={{ height: '100%', ...dim }}>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                 How people linked their accounts: by signing in to the platform, or with their phone number. Blue is the part used since{' '}
                 {sinceWords}. Click one to filter.
