@@ -43,7 +43,7 @@
     "react-router-dom": "^7.18.7",
     "simplebar-react": "3.3.2",
     "swr": "2.5.1",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "vite-jsconfig-paths": "2.0.1"
   },
   "eslintConfig": {
